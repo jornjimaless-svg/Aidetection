@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Detector with GPT</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #121212;
+    color: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  .container {
+    background: #1e1e1e;
+    padding: 20px;
+    border-radius: 15px;
+    width: 100%;
+    max-width: 600px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.7);
+  }
+  textarea {
+    width: 100%;
+    height: 150px;
+    padding: 10px;
+    font-size: 16px;
+    border-radius: 10px;
+    border: none;
+    margin-bottom: 15px;
+    resize: none;
+    background: #2c2c2c;
+    color: #fff;
+  }
+  button {
+    background: #ff9500;
+    border: none;
+    padding: 10px 20px;
+    color: #fff;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 16px;
+  }
+  button:hover { background: #ffa733; }
+  #result { margin-top: 15px; font-size: 18px; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h2>AI Text Detector (GPT)</h2>
+  <textarea id="textInput" placeholder="Paste your text here..."></textarea>
+  <button onclick="detectAI()">Check Text</button>
+  <div id="result"></div>
+</div>
+
+<script>
+async function detectAI() {
+  const text = document.getElementById('textInput').value.trim();
+  if(!text) {
+    document.getElementById('result').innerHTML = "Please enter text!";
+    return;
+  }
+
+  document.getElementById('result').innerHTML = "Analyzing...";
+
+  // Replace 'YOUR_OPENAI_API_KEY' with your real key
+  const API_KEY = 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;
+
+  try {
+    const response = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${API_KEY}`
+      },
+      body: JSON.stringify({
+        model: "gpt-4",
+        messages: [
+          {role: "system", content: "You are an AI text detector. Respond only with a likelihood percentage and short explanation."},
+          {role: "user", content: `Analyze this text and detect AI-generated likelihood:\n\n${text}`}
+        ],
+        temperature: 0
+      })
+    });
+
+    const data = await response.json();
+    const result = data.choices[0].message.content;
+    document.getElementById('result').innerHTML = `<strong>${result}</strong>`;
+  } catch (err) {
+    document.getElementById('result').innerHTML = "Error detecting text: " + err.message;
+  }
+}
+</script>
+
+</body>
+</html>
